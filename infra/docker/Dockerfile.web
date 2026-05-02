@@ -1,0 +1,20 @@
+FROM node:20-alpine AS base
+WORKDIR /app
+
+# Install dependencies
+COPY package.json package-lock.json* ./
+COPY apps/web/package.json ./apps/web/
+COPY packages/shared-types/package.json ./packages/shared-types/
+COPY packages/config/package.json ./packages/config/
+RUN npm install --workspace=apps/web --workspace=packages/shared-types --workspace=packages/config
+
+# Copy source
+COPY packages/ ./packages/
+COPY apps/web/ ./apps/web/
+
+# Build
+WORKDIR /app/apps/web
+RUN npm run build
+
+EXPOSE 3000
+CMD ["npm", "start"]
